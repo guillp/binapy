@@ -13,14 +13,6 @@ repos:
     hooks:
     - id: python-use-type-annotations
     - id: text-unicode-replacement-char
-- repo: https://github.com/myint/docformatter
-  rev: v1.7.5
-  hooks:
-    - id: docformatter
-      args:
-      - --in-place
-      - --wrap-summaries=100
-      - --wrap-descriptions=100
 -   repo: https://github.com/asottile/blacken-docs
     rev: 1.18.0
     hooks:
@@ -31,7 +23,6 @@ repos:
         - id: ruff-format
         - id: ruff
           args: [ --fix ]
-        - id: ruff-format
 -   repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.11.1
     hooks:

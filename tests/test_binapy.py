@@ -199,6 +199,32 @@ def test_str() -> None:
         BinaPy("notalphanumeric!").alphanumeric()
 
 
+def test_urlsafe_multi_char() -> None:
+    assert BinaPy("abc-123_~").urlsafe() == "abc-123_~"
+    assert BinaPy("hello_world.json").urlsafe() == "hello_world.json"
+    assert BinaPy("ABCdef123_-.~").urlsafe() == "ABCdef123_-.~"
+    with pytest.raises(ValueError):
+        BinaPy("not/url/safe").urlsafe()
+    with pytest.raises(ValueError):
+        BinaPy("has space").urlsafe()
+
+
+def test_alphanumeric_multi_char() -> None:
+    assert BinaPy("abc123XYZ").alphanumeric() == "abc123XYZ"
+    assert BinaPy("HelloWorld123").alphanumeric() == "HelloWorld123"
+    assert BinaPy("0").alphanumeric() == "0"
+    with pytest.raises(ValueError):
+        BinaPy("has-dash").alphanumeric()
+    with pytest.raises(ValueError):
+        BinaPy("has space").alphanumeric()
+
+
+def test_add_returns_not_implemented() -> None:
+    bp = BinaPy(b"abc")
+    result = bp.__add__("not_bytes")
+    assert result is NotImplemented
+
+
 def test_binary_string() -> None:
     assert (
         BinaPy.from_binary_string(
