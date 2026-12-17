@@ -1,84 +1,59 @@
-# This is a basic workflow to help you get started with Actions
-
 name: dev workflow
 
-# Controls when the action will run.
 on:
-  # Triggers the workflow on push or pull request events but only for the master branch
   push:
-    branches: [ master,main,release ]
+    branches: [master, main, release]
   pull_request:
-    branches: [ master,main,release ]
-
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [master, main, release]
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   test:
-    # The type of runner that the job will run on
     strategy:
       matrix:
-        python-versions: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-versions: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+
+      - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python-versions }}
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install poetry tox tox-gh-actions
+        run: uv sync
 
-      - name: test with tox
-        run:
-          tox
+      - name: Run tests
+        run: uv run pytest tests/ --cov=binapy --cov-report=xml --cov-report=term-missing
 
       - name: Build documentation
-        run: |
-          poetry install
-          poetry run mkdocs build
+        run: uv run mkdocs build
 
-      - name: list files
-        run: ls -l .
-
-  publish_dev_build:
-    # if test failed, we should not publish
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install poetry tox tox-gh-actions
-
-      - uses: codecov/codecov-action@v4
+      - name: Upload coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.python-versions == '3.12'
+        uses: codecov/codecov-action@v4
         with:
           fail_ci_if_error: true
           files: coverage.xml
 
-      - name: Build wheels and source tarball
-        run: |
-          poetry version $(poetry version --short)-dev.$GITHUB_RUN_NUMBER
-          poetry version --short
-          poetry build
+  publish_dev_build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: publish to Test PyPI
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.15'
+
+      - name: Build wheels and source tarball
+        run: uv build
+
+      - name: Publish to Test PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           user: __token__
-          password: ${{ secrets.TEST_PYPI_API_TOKEN}}
+          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
           repository-url: https://test.pypi.org/legacy/
           skip-existing: true

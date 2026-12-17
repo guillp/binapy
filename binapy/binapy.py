@@ -42,7 +42,7 @@ class BinaPy(bytes):
 
     def __new__(
         cls,
-        value: bytes | str | int | SupportsBytes = b"",
+        value: bytes | bytearray | str | int | SupportsBytes = b"",
         encoding: str = "utf-8",
         errors: str = "strict",
     ) -> Self:
