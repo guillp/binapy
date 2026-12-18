@@ -30,6 +30,7 @@ jobs:
           SKIP: no-commit-to-branch
         run: uv run --frozen prek run --all-files
 
+    timeout-minutes: 30
   test:
     name: Test on ${{ matrix.os }} with Python ${{ matrix.python-versions }}
     strategy:
@@ -65,3 +66,21 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
           files: coverage.xml
+
+    timeout-minutes: 30
+  audit:
+    name: Dependency audit
+    # Scans uv.lock for known vulnerabilities. Non-blocking until the lock is
+    # free of untriaged advisories, then drop continue-on-error to enforce it.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+
+      - name: Audit dependencies for known vulnerabilities
+        run: uv audit
+
+    timeout-minutes: 30

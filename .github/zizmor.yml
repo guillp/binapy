@@ -1,0 +1,10 @@
+# zizmor configuration
+# https://docs.zizmor.sh/configuration/
+rules:
+  cache-poisoning:
+    ignore:
+      # The quality job's uv cache only feeds lint runs: none of its outputs are
+      # published or consumed elsewhere. Poisoning the cache requires write access
+      # to this repository, at which point the cache is the least of our concerns.
+      # The test and publish/release jobs have caching disabled.
+      - ci.yml:24
