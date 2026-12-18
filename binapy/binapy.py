@@ -7,6 +7,7 @@ import secrets
 from contextlib import suppress
 from functools import wraps
 from typing import (
+    TYPE_CHECKING,
     Any,
     Callable,
     ClassVar,
@@ -19,6 +20,9 @@ from typing import (
 )
 
 from typing_extensions import Literal, Self
+
+if TYPE_CHECKING:
+    from types import NotImplementedType
 
 
 class BinaPy(bytes):
@@ -38,7 +42,7 @@ class BinaPy(bytes):
 
     def __new__(
         cls,
-        value: bytes | str | int | SupportsBytes = b"",
+        value: bytes | bytearray | str | int | SupportsBytes = b"",
         encoding: str = "utf-8",
         errors: str = "strict",
     ) -> Self:
@@ -150,7 +154,7 @@ class BinaPy(bytes):
                  a str with only URL-safe chars
 
         """
-        return self.re_match(r"^[A-Za-z0-9_.\-~]$")
+        return self.re_match(r"^[A-Za-z0-9_.\-~]*$")
 
     def alphanumeric(self) -> str:
         """Check that this BinaPy contains only alphanumeric characters.
@@ -159,7 +163,7 @@ class BinaPy(bytes):
                  a str with only alphanumeric chars
 
         """
-        return self.re_match(r"^[a-zA-Z]$")
+        return self.re_match(r"^[a-zA-Z0-9]*$")
 
     def to_int(self, *, byteorder: Literal["little", "big"] = "big", signed: bool = False) -> int:
         """Convert this BinaPy to an `int`.
@@ -285,7 +289,7 @@ class BinaPy(bytes):
     def __add__(
         self,
         other: object,
-    ) -> BinaPy:
+    ) -> BinaPy | NotImplementedType:
         """Override base method so that addition returns a BinaPy instead of bytes.
 
         Args:
@@ -297,7 +301,7 @@ class BinaPy(bytes):
         """
         if isinstance(other, bytes):
             return self.__class__(super().__add__(other))
-        raise NotImplementedError
+        return NotImplemented
 
     def __radd__(self, other: bytes) -> BinaPy:
         """Override base method so that right addition returns a BinaPy instead of bytes.

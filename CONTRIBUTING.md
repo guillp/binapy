@@ -55,11 +55,11 @@ Ready to contribute? Here's how to set up `binapy` for local development.
     $ git clone git@github.com:your_name_here/binapy.git
 ```
 
-3. Ensure [poetry](https://python-poetry.org/docs/) is installed.
+3. Ensure [uv](https://docs.astral.sh/uv/) is installed.
 4. Install dependencies and start your virtualenv:
 
 ```
-    $ poetry install -E test -E doc -E dev
+    $ uv sync
 ```
 
 5. Create a branch for local development:
@@ -70,11 +70,16 @@ Ready to contribute? Here's how to set up `binapy` for local development.
 
 Now you can make your changes locally.
 
-6. When you're done making changes, check that your changes pass the
-   tests, including testing other Python versions, with tox:
+6. When you're done making changes, check that your changes pass the tests:
 
 ```
-    $ tox
+    $ uv run pytest tests/
+```
+
+To test against a specific Python version:
+
+```
+    $ uv run --python 3.12 pytest tests/
 ```
 
 7. Commit your changes and push your branch to GitHub:
@@ -95,7 +100,7 @@ Before you submit a pull request, check that it meets these guidelines:
 2. If the pull request adds functionality, the docs should be updated. Put
    your new functionality into a function with a docstring, and add the
    feature to the list in README.md.
-3. The pull request should work for Python 3.6, 3.7, 3.8, 3.9 and for PyPy. Check
+3. The pull request should work for Python 3.10+. Check
    https://github.com/guillp/binapy/actions
    and make sure that the tests pass for all supported Python versions.
 
@@ -104,19 +109,26 @@ Before you submit a pull request, check that it meets these guidelines:
 To run a subset of tests, here only those from `test_binapy`:
 
 ```
-    $ pytest tests.test_binapy
+    $ uv run pytest tests/test_binapy.py
+```
+
+To run linters and formatters:
+
+```
+    $ uv run ruff check binapy tests
+    $ uv run ruff format binapy tests
 ```
 
 ## Deploying
 
 A reminder for the maintainers on how to deploy.
 Make sure all your changes are committed (including an entry in HISTORY.md).
-Then run:
+Then update the version in `pyproject.toml`, commit, and tag:
 
 ```
-$ poetry patch # possible: major / minor / patch
 $ git push
+$ git tag vX.Y.Z
 $ git push --tags
 ```
 
-Travis will then deploy to PyPI if tests pass.
+GitHub Actions will then deploy to PyPI if tests pass.
