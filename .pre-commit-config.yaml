@@ -35,3 +35,7 @@ repos:
         - --show-column-numbers
         additional_dependencies:
             - pytest-mypy==0.10.3
+-   repo: https://github.com/jdx/jactionlint
+    rev: a802612e0846e690cda57bfdd3113b53cf4683a2 # v2.7.2
+    hooks:
+    -   id: jactionlint
