@@ -1,0 +1,67 @@
+# Reusable CI workflow: lint/type checks (prek) and the test matrix.
+# Called by dev.yml (push/PR) and used as a gate by release.yml.
+name: CI
+
+on:
+  workflow_call:
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint and type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+        with:
+          enable-cache: true
+
+      - name: Run all prek hooks
+        env:
+          # no-commit-to-branch only makes sense locally; in CI the checkout is on a
+          # branch (push events) or a detached HEAD (pull_request events)
+          SKIP: no-commit-to-branch
+        run: uv run --frozen prek run --all-files
+
+  test:
+    name: Test on ${{ matrix.os }} with Python ${{ matrix.python-versions }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-versions: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@e58605a9b6da7c637471fab8847a5e5a6b8df081 # v5
+        with:
+          python-version: ${{ matrix.python-versions }}
+          enable-cache: false
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run tests
+        run: uv run pytest tests/ --cov=binapy --cov-report=xml --cov-report=term-missing
+
+      - name: Build documentation
+        if: matrix.os == 'ubuntu-latest' && matrix.python-versions == '3.12'
+        run: uv run mkdocs build
+
+      - name: Upload coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.python-versions == '3.12'
+        uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238 # v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+          files: coverage.xml
