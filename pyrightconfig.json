@@ -12,11 +12,9 @@
     "**/__pycache__",
     "guillp_binapy.egg-info"
   ],
-
   "ignore": [
     "src/oldstuff"
   ],
-
   "reportMissingImports": true,
   "reportMissingTypeStubs": false,
   "pythonVersion": "3.8"
