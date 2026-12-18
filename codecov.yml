@@ -1,0 +1,10 @@
+coverage:
+  status:
+    project:
+      default:
+        # total project coverage must not drop below 95% (currently 99%)
+        target: 95%
+    patch:
+      default:
+        # new/changed code must be covered at 90% or better
+        target: 90%
