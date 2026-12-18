@@ -53,6 +53,10 @@ dev = [
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.uv]
+# Rolling 12-day cooldown: ignore packages released in the last 12 days
+exclude-newer = "12 days ago"
+
 [tool.hatch.build.targets.wheel]
 packages = ["binapy"]
 
