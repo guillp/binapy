@@ -41,7 +41,7 @@ dev = [
     "mkdocstrings-python==1.10.5",
     "pymdown-extensions==10.9",
     "markdown==3.6",
-    "griffe==0.47.0",
+    "griffe==2.3.0",
     "prek>=0.6.0",
     "pytest>=8.3.2",
     "pytest-cov>=5.0.0",
