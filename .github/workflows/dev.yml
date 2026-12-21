@@ -23,6 +23,8 @@ jobs:
 
   publish_dev_build:
     needs: ci
+    # trusted publishing only works for pushes, not pull_request refs
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
