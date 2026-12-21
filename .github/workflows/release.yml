@@ -1,4 +1,4 @@
-name: release & publish workflow
+name: Release & Publish
 
 on:
   push:

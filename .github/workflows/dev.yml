@@ -2,9 +2,9 @@ name: dev workflow
 
 on:
   push:
-    branches: [master, main, release]
+    branches: [main, release]
   pull_request:
-    branches: [master, main, release]
+    branches: [main, release]
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   ci:
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
