@@ -2,9 +2,9 @@ name: dev workflow
 
 on:
   push:
-    branches: [master, main, release]
+    branches: [main, release]
   pull_request:
-    branches: [master, main, release]
+    branches: [main, release]
   workflow_dispatch:
 
 concurrency:
@@ -17,12 +17,14 @@ permissions:
 
 jobs:
   ci:
-    uses: ./.github/workflows/ci.yml
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   publish_dev_build:
     needs: ci
+    # trusted publishing only works for pushes, not pull_request refs
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
