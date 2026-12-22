@@ -1,5 +1,16 @@
 # History
 
+## 0.9.0 (2026-12-22)
+
+- Drop support for Python 3.10 (now requires >=3.11)
+- Fix `urlsafe()` regex to match multi-char strings (was single-char only)
+- Fix `alphanumeric()` regex to match multi-char strings and include digits
+- Fix `__add__` to return `NotImplemented` instead of raising `NotImplementedError`
+- Fix `BinaPy.__new__` to accept `bytearray`
+- Migrate from Poetry to uv (PEP 621, hatchling build backend)
+- Migrate from pre-commit to prek
+- Add support for Python 3.13, 3.14 and 3.15
+
 ## 0.3.0 (2021-11-15)
 
 - Renaming `serialize_from()` to `serialize_to()` and `parse_to()` to `parse_from()`.
