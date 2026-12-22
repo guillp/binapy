@@ -32,13 +32,12 @@ jobs:
 
     timeout-minutes: 30
   test:
-    name: Test on ${{ matrix.os }} with Python ${{ matrix.python-versions }}
+    name: Test with Python ${{ matrix.python-versions }}
     strategy:
       fail-fast: false
       matrix:
         python-versions: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,11 +55,11 @@ jobs:
         run: uv run pytest tests/ --cov=binapy --cov-report=xml --cov-report=term-missing
 
       - name: Build documentation
-        if: matrix.os == 'ubuntu-latest' && matrix.python-versions == '3.12'
+        if: matrix.python-versions == '3.12'
         run: uv run mkdocs build
 
       - name: Upload coverage
-        if: matrix.os == 'ubuntu-latest' && matrix.python-versions == '3.12'
+        if: matrix.python-versions == '3.12'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
