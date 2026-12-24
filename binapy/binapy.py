@@ -81,7 +81,7 @@ class BinaPy(bytes):
         Args:
             i: the integer to convert to BinaPy
             length: the length of the integer, in bytes.
-              If omitted,default to the minimal length that fits the given integer.
+                If omitted, default to the minimal length that fits the given integer.
             byteorder: "little" or "big" (defaults to "big")
             signed: determines whether two's complement is used to represent the integer.
 

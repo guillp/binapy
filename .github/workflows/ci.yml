@@ -56,7 +56,7 @@ jobs:
 
       - name: Build documentation
         if: matrix.python-versions == '3.12'
-        run: uv run mkdocs build
+        run: uv run mkdocs build --strict
 
       - name: Upload coverage
         if: matrix.python-versions == '3.12'
