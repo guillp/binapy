@@ -1,0 +1,68 @@
+name: semantic release workflow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: semantic-release
+  cancel-in-progress: false
+
+jobs:
+  semantic-release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: '3.12'
+          enable-cache: false
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Update AUTHORS.md from git contributors
+        run: |
+          set -o pipefail
+          contributors=$(git log --format='%an <%ae>' \
+            | awk 'tolower($0) !~ /bot|guillaume/' \
+            | sort -u)
+          {
+            echo "# Credits"
+            echo ""
+            echo "## Development Lead"
+            echo ""
+            echo "- Guillaume Pujol <guill.p.linux@gmail.com>"
+            echo ""
+            echo "## Contributors"
+            echo ""
+            if [ -n "$contributors" ]; then
+              printf '%s\n' "$contributors" | sed 's/.*/- &/'
+            else
+              echo "None yet. Why not be the first?"
+            fi
+          } > AUTHORS.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet AUTHORS.md; then
+            git add AUTHORS.md
+            git commit -m "docs: update AUTHORS.md [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Run semantic-release
+        run: uv run semantic-release version --no-vcs-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

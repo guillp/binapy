@@ -121,14 +121,16 @@ To run linters and formatters:
 
 ## Deploying
 
-A reminder for the maintainers on how to deploy.
-Make sure all your changes are committed (including an entry in HISTORY.md).
-Then update the version in `pyproject.toml`, commit, and tag:
+Releases are automated with [python-semantic-release](https://github.com/python-semantic-release/python-semantic-release).
+Merge changes into `main` using [Conventional Commits](https://www.conventionalcommits.org/); the semantic-release
+workflow runs on every push to `main` and refreshes `AUTHORS.md` from git contributors.
 
-```
-$ git push
-$ git tag vX.Y.Z
-$ git push --tags
-```
+When the commits since the last tag include releasable changes, the workflow also:
 
-GitHub Actions will then deploy to PyPI if tests pass.
+1. Bumps `project.version` in `pyproject.toml` and prepends a categorized entry to `HISTORY.md`.
+2. Commits the release and pushes a `vX.Y.Z` tag.
+3. Triggers the [release workflow](https://github.com/guillp/binapy/actions/workflows/release.yml), which runs CI,
+   builds and deploys documentation, creates the GitHub release, and publishes to PyPI.
+
+Use `feat:` for a minor release, `fix:` for a patch release, and a breaking-change marker for a major release.
+The workflow can also be started manually from the Actions tab.

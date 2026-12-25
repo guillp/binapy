@@ -1,5 +1,6 @@
 # History
 
+<!-- version list -->
 ## 0.9.0 (2026-12-22)
 
 - Drop support for Python 3.10 (now requires >=3.11)
