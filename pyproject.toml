@@ -1,6 +1,6 @@
 [project]
 name = "binapy"
-version = "0.9.0"
+version = "1.0.0"
 description = "Binary Data manipulation, for humans."
 readme = "README.md"
 license = { text = "MIT" }
