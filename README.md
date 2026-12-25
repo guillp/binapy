@@ -26,6 +26,12 @@ isinstance(bp, bytes)
 - Free software: MIT
 - Documentation: <https://guillp.github.io/binapy/>
 
+## Releases
+
+Releases are automated from [Conventional Commits](https://www.conventionalcommits.org/) merged to `main` using
+[python-semantic-release](https://github.com/python-semantic-release/python-semantic-release). Maintainers can find
+the release process in [CONTRIBUTING.md](CONTRIBUTING.md#deploying).
+
 ## Features
 
 - Fluent interface, based on a `bytes` subclass

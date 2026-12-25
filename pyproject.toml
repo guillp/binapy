@@ -44,6 +44,7 @@ dev = [
     "prek>=0.6.0",
     "pytest>=8.3.2",
     "pytest-cov>=5.0.0",
+    "python-semantic-release>=10",
     "ruff>=0.5.6",
     "twine>=5.0.0",
 ]
@@ -149,3 +150,18 @@ exclude_lines = [
     "pytest.skip",
     "pass",
 ]
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+tag_format = "v{version}"
+commit_message = "chore(release): {version} [skip ci]"
+
+[tool.semantic_release.branches.main]
+match = "main"
+
+[tool.semantic_release.changelog]
+mode = "update"
+insertion_flag = "<!-- version list -->"
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "HISTORY.md"
