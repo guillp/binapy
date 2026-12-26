@@ -242,6 +242,113 @@ def test_binary_string() -> None:
     )
 
 
+def test_chunks() -> None:
+    bp = BinaPy(b"abcdefghij")
+    result = bp.chunks(3)
+    assert result == [BinaPy(b"abc"), BinaPy(b"def"), BinaPy(b"ghi"), BinaPy(b"j")]
+    assert all(isinstance(c, BinaPy) for c in result)
+
+    assert BinaPy(b"").chunks(3) == []
+    assert BinaPy(b"abc").chunks(5) == [BinaPy(b"abc")]
+
+    with pytest.raises(ValueError, match="positive"):
+        bp.chunks(0)
+    with pytest.raises(ValueError, match="positive"):
+        bp.chunks(-1)
+
+
+def test_windows() -> None:
+    bp = BinaPy(b"abcde")
+    result = bp.windows(3)
+    assert result == [BinaPy(b"abc"), BinaPy(b"bcd"), BinaPy(b"cde")]
+    assert all(isinstance(w, BinaPy) for w in result)
+
+    assert BinaPy(b"abc").windows(3) == [BinaPy(b"abc")]
+
+    with pytest.raises(ValueError, match="positive"):
+        bp.windows(0)
+    with pytest.raises(ValueError, match="exceed"):
+        bp.windows(10)
+
+
+def test_strip_prefix() -> None:
+    bp = BinaPy(b"hello world")
+    result = bp.strip_prefix(b"hello ")
+    assert result == BinaPy(b"world")
+    assert isinstance(result, BinaPy)
+
+    assert bp.strip_prefix(b"foo") is None
+    assert bp.strip_prefix(b"") == bp
+
+
+def test_strip_suffix() -> None:
+    bp = BinaPy(b"hello world")
+    result = bp.strip_suffix(b" world")
+    assert result == BinaPy(b"hello")
+    assert isinstance(result, BinaPy)
+
+    assert bp.strip_suffix(b"foo") is None
+    assert bp.strip_suffix(b"") == bp
+
+
+def test_reverse() -> None:
+    bp = BinaPy(b"abc")
+    result = bp.reverse()
+    assert result == BinaPy(b"cba")
+    assert isinstance(result, BinaPy)
+    assert BinaPy(b"").reverse() == BinaPy(b"")
+
+
+def test_repeat() -> None:
+    bp = BinaPy(b"ab")
+    result = bp.repeat(3)
+    assert result == BinaPy(b"ababab")
+    assert isinstance(result, BinaPy)
+    assert bp.repeat(0) == BinaPy(b"")
+
+
+def test_xor() -> None:
+    bp = BinaPy(b"\x0f\xf0\xaa")
+    result = bp.xor(b"\xf0\x0f\x55")
+    assert result == BinaPy(b"\xff\xff\xff")
+    assert isinstance(result, BinaPy)
+
+    assert BinaPy(b"\x00\x00").xor(b"\x00\x00") == BinaPy(b"\x00\x00")
+
+    with pytest.raises(ValueError, match="different lengths"):
+        BinaPy(b"abc").xor(b"ab")
+
+
+def test_is_ascii() -> None:
+    assert BinaPy(b"hello").is_ascii() is True
+    assert BinaPy(b"").is_ascii() is True
+    assert BinaPy(b"\x00\x7f").is_ascii() is True
+    assert BinaPy(b"\x80").is_ascii() is False
+    assert BinaPy(b"h\xc3\xa9llo").is_ascii() is False
+
+
+def test_utf8() -> None:
+    assert BinaPy(b"hello").utf8() == "hello"
+    assert BinaPy("héllo wörld".encode("utf-8")).utf8() == "héllo wörld"
+    assert BinaPy(b"").utf8() == ""
+    assert BinaPy(b"\xf0\x9f\x98\x80").utf8() == "😀"
+
+    with pytest.raises(UnicodeDecodeError):
+        BinaPy(b"\x80").utf8()
+    with pytest.raises(UnicodeDecodeError):
+        BinaPy(b"\xc3").utf8()
+
+
+def test_is_utf8() -> None:
+    assert BinaPy(b"hello").is_utf8() is True
+    assert BinaPy(b"").is_utf8() is True
+    assert BinaPy("héllo wörld".encode("utf-8")).is_utf8() is True
+    assert BinaPy(b"\xf0\x9f\x98\x80").is_utf8() is True
+    assert BinaPy(b"\x80").is_utf8() is False
+    assert BinaPy(b"\xc3").is_utf8() is False
+    assert BinaPy(b"\xff\xfe").is_utf8() is False
+
+
 def test_invalid_features() -> None:
     @binapy_decoder("foo")
     def decode(bp: BinaPy) -> BinaPy:
