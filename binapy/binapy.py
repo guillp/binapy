@@ -40,6 +40,8 @@ class BinaPy(bytes):
 
     """
 
+    # ─── Dunder methods ───────────────────────────────────────────────────────
+
     def __new__(
         cls,
         value: bytes | bytearray | str | int | SupportsBytes = b"",
@@ -63,6 +65,57 @@ class BinaPy(bytes):
         else:
             obj = bytes.__new__(cls, value)
         return obj
+
+    @overload
+    def __getitem__(self, index: SupportsIndex) -> int: ...  # pragma: no cover
+
+    @overload
+    def __getitem__(self, slice: slice) -> BinaPy: ...  # pragma: no cover
+
+    def __getitem__(self, slice: slice | SupportsIndex) -> int | BinaPy:  # noqa: A002
+        """Override the base method so that slicing returns a BinaPy instead of just bytes.
+
+        Args:
+            slice: a slice or index
+
+        Returns:
+            A BinaPy
+
+        """
+        if isinstance(slice, int):
+            return super().__getitem__(slice)
+        return self.__class__(super().__getitem__(slice))
+
+    def __add__(
+        self,
+        other: object,
+    ) -> BinaPy | NotImplementedType:
+        """Override base method so that addition returns a BinaPy instead of bytes.
+
+        Args:
+            other: bytes or BinaPy to add
+
+        Returns:
+            a BinaPy
+
+        """
+        if isinstance(other, bytes):
+            return self.__class__(super().__add__(other))
+        return NotImplemented
+
+    def __radd__(self, other: bytes) -> BinaPy:
+        """Override base method so that right addition returns a BinaPy instead of bytes.
+
+        Args:
+            other: bytes or BinaPy to radd
+
+        Returns:
+            a BinaPy
+
+        """
+        return self.__class__(other.__add__(self))
+
+    # ─── Constructors ─────────────────────────────────────────────────────────
 
     @classmethod
     def from_int(
@@ -95,6 +148,95 @@ class BinaPy(bytes):
         data = i.to_bytes(length, byteorder, signed=signed)
         return cls(data)
 
+    @classmethod
+    def from_binary_string(cls, s: str, *, byteorder: Literal["little", "big"] = "big", signed: bool = False) -> BinaPy:
+        """Initialize a BinaPy based on a binary string (containing only 0 and 1).
+
+        The string may contain spaces or tabs characters which will be ignored.
+
+        Args:
+            s: a binary string
+            byteorder: byte order to use
+            signed: True if 2 complement is used to represent negative values
+
+        Returns:
+            a BinaPy
+
+        """
+        s = s.replace(" ", "").replace("\t", "")
+        return cls(int(s, 2).to_bytes((len(s) + 7) // 8, byteorder=byteorder, signed=signed))
+
+    @classmethod
+    def random(cls, length: int) -> BinaPy:
+        """Return a BinaPy containing `length` random bytes.
+
+        Args:
+            length: number of bytes to generate
+
+        Returns:
+            a BinaPy with randomly generated data
+
+        """
+        return cls(secrets.token_bytes(length))
+
+    @classmethod
+    def random_bits(cls, length: int) -> BinaPy:
+        """Return a BinaPy containing `length` random bits. Same as random(length//8).
+
+        Length must be a multiple of 8.
+
+        Args:
+            length: number of bits to randomly generate
+
+        Returns:
+            a BinaPy with randomly generated data
+
+        """
+        return cls(secrets.token_bytes(length // 8))
+
+    # ─── Conversions ──────────────────────────────────────────────────────────
+
+    def to_int(self, *, byteorder: Literal["little", "big"] = "big", signed: bool = False) -> int:
+        """Convert this BinaPy to an `int`.
+
+        This is a wrapper around
+        [int.from_bytes()](https://docs.python.org/3/library/stdtypes.html#int.from_bytes) and takes
+        the same parameters.
+
+        Args:
+            byteorder: "little" or "big" (defaults to "big")
+            signed: determines whether two's complement is used to represent the integer. Default to False.
+
+        Returns:
+            an integer based on this BinaPy binary value
+
+        """
+        return int.from_bytes(self, byteorder, signed=signed)
+
+    def to_binary_string(
+        self,
+        *,
+        byteorder: Literal["little", "big"] = "big",
+        signed: bool = False,
+        pad: bool = True,
+    ) -> str:
+        """Return a string containing this BinaPy value in binary representation.
+
+        Args:
+            byteorder: byte order to use
+            signed: `True` if 2 complement is used to represent negative values
+            pad: if `True`, left pad the result with 0 to make length a multiple of 8
+
+        Returns:
+            a string with containing only 0 and 1
+
+        """
+        binary = format(self.to_int(byteorder=byteorder, signed=signed), "b")
+        if pad and len(binary) % 8:
+            d = len(binary) // 8
+            return binary.rjust(8 * d + 8, "0")
+        return binary
+
     def ascii(self) -> str:
         """Decode this BinaPy to a str.
 
@@ -105,6 +247,61 @@ class BinaPy(bytes):
 
         """
         return self.decode("ascii")
+
+    def utf8(self) -> str:
+        """Decode this BinaPy as UTF-8.
+
+        Aligned with Rust's `std::str::from_utf8()`: raises `UnicodeDecodeError`
+        if the data is not valid UTF-8.
+
+        Returns:
+            the decoded str
+
+        Raises:
+            UnicodeDecodeError: if the data is not valid UTF-8
+
+        """
+        return self.decode("utf-8")
+
+    def char_at(self, index: int) -> str:
+        """Return the character at the given index.
+
+        Slicing a standard bytes returns an int. Sometimes what you really want is a single char string.
+
+        Args:
+            index: the index of the desired character
+
+        Returns:
+            the single character at the given index
+
+        """
+        return chr(self[index])
+
+    # ─── Validation ───────────────────────────────────────────────────────────
+
+    def is_ascii(self) -> bool:
+        """Check if all bytes in this BinaPy are ASCII (0-127).
+
+        This is an alias for `bytes.isascii()`, aligned with Rust's `[u8]::is_ascii()`.
+
+        Returns:
+            True if all bytes are ASCII, False otherwise
+
+        """
+        return self.isascii()
+
+    def is_utf8(self) -> bool:
+        """Check if this BinaPy contains valid UTF-8 data.
+
+        Returns:
+            True if the data is valid UTF-8, False otherwise
+
+        """
+        try:
+            self.decode("utf-8")
+        except UnicodeDecodeError:
+            return False
+        return True
 
     def re_match(self, pattern: str, encoding: str = "ascii") -> str:
         """Decode this binary value to a string, then match it to a regex.
@@ -165,165 +362,20 @@ class BinaPy(bytes):
         """
         return self.re_match(r"^[a-zA-Z0-9]*$")
 
-    def to_int(self, *, byteorder: Literal["little", "big"] = "big", signed: bool = False) -> int:
-        """Convert this BinaPy to an `int`.
-
-        This is a wrapper around
-        [int.from_bytes()](https://docs.python.org/3/library/stdtypes.html#int.from_bytes) and takes
-        the same parameters.
-
-        Args:
-            byteorder: "little" or "big" (defaults to "big")
-            signed: determines whether two's complement is used to represent the integer. Default to False.
-
-        Returns:
-            an integer based on this BinaPy binary value
-
-        """
-        return int.from_bytes(self, byteorder, signed=signed)
-
-    @classmethod
-    def from_binary_string(cls, s: str, *, byteorder: Literal["little", "big"] = "big", signed: bool = False) -> BinaPy:
-        """Initialize a BinaPy based on a binary string (containing only 0 and 1).
-
-        The string may contain spaces or tabs characters which will be ignored.
-
-        Args:
-            s: a binary string
-            byteorder: byte order to use
-            signed: True if 2 complement is used to represent negative values
-
-        Returns:
-            a BinaPy
-
-        """
-        s = s.replace(" ", "").replace("\t", "")
-        return cls(int(s, 2).to_bytes((len(s) + 7) // 8, byteorder=byteorder, signed=signed))
-
-    def to_binary_string(
-        self,
-        *,
-        byteorder: Literal["little", "big"] = "big",
-        signed: bool = False,
-        pad: bool = True,
-    ) -> str:
-        """Return a string containing this BinaPy value in binary representation.
-
-        Args:
-            byteorder: byte order to use
-            signed: `True` if 2 complement is used to represent negative values
-            pad: if `True`, left pad the result with 0 to make length a multiple of 8
-
-        Returns:
-            a string with containing only 0 and 1
-
-        """
-        binary = format(self.to_int(byteorder=byteorder, signed=signed), "b")
-        if pad and len(binary) % 8:
-            d = len(binary) // 8
-            return binary.rjust(8 * d + 8, "0")
-        return binary
-
-    @classmethod
-    def random(cls, length: int) -> BinaPy:
-        """Return a BinaPy containing `length` random bytes.
-
-        Args:
-            length: number of bytes to generate
-
-        Returns:
-            a BinaPy with randomly generated data
-
-        """
-        return cls(secrets.token_bytes(length))
-
-    @classmethod
-    def random_bits(cls, length: int) -> BinaPy:
-        """Return a BinaPy containing `length` random bits. Same as random(length//8).
-
-        Length must be a multiple of 8.
-
-        Args:
-            length: number of bits to randomly generate
-
-        Returns:
-            a BinaPy with randomly generated data
-
-        """
-        return cls(secrets.token_bytes(length // 8))
-
-    @overload
-    def __getitem__(self, index: SupportsIndex) -> int: ...  # pragma: no cover
-
-    @overload
-    def __getitem__(self, slice: slice) -> BinaPy: ...  # pragma: no cover
-
-    def __getitem__(self, slice: slice | SupportsIndex) -> int | BinaPy:  # noqa: A002
-        """Override the base method so that slicing returns a BinaPy instead of just bytes.
-
-        Args:
-            slice: a slice or index
-
-        Returns:
-            A BinaPy
-
-        """
-        if isinstance(slice, int):
-            return super().__getitem__(slice)
-        return self.__class__(super().__getitem__(slice))
-
-    def char_at(self, index: int) -> str:
-        """Return the character at the given index.
-
-        Slicing a standard bytes returns an int. Sometimes what you really want is a single char string.
-
-        Args:
-            index: the index of the desired character
-
-        Returns:
-            the single character at the given index
-
-        """
-        return chr(self[index])
-
-    def __add__(
-        self,
-        other: object,
-    ) -> BinaPy | NotImplementedType:
-        """Override base method so that addition returns a BinaPy instead of bytes.
-
-        Args:
-            other: bytes or BinaPy to add
-
-        Returns:
-            a BinaPy
-
-        """
-        if isinstance(other, bytes):
-            return self.__class__(super().__add__(other))
-        return NotImplemented
-
-    def __radd__(self, other: bytes) -> BinaPy:
-        """Override base method so that right addition returns a BinaPy instead of bytes.
-
-        Args:
-            other: bytes or BinaPy to radd
-
-        Returns:
-            a BinaPy
-
-        """
-        return self.__class__(other.__add__(self))
+    # ─── Slicing & splitting ──────────────────────────────────────────────────
 
     def split(self, sep: bytes | None = None, maxsplit: int = -1) -> list[BinaPy]:  # type: ignore[override]
-        """Override base method to return a BinaPy instead of bytes.
+        """Override base method to return BinaPy instances instead of bytes.
+
+        Same behavior as `bytes.split()`: splits on the given separator.
+        If `sep` is None, splits on any whitespace run.
 
         Args:
-            sep: a separator
-            maxsplit: the maximum number of splits
+            sep: the separator to split on. If None, split on whitespace.
+            maxsplit: the maximum number of splits. Default is -1 (no limit).
 
         Returns:
-            a BinaPy
+            a list of BinaPy instances
 
         """
         return [self.__class__(b) for b in super().split(sep, maxsplit)]
@@ -342,6 +394,131 @@ class BinaPy(bytes):
         return tuple(self.__class__(self[start:end]) for start, end in zip([0, *spos], [*spos, len(self)]))
 
     cut_at = split_at  # for backward compatibility
+
+    def chunks(self, size: int) -> list[BinaPy]:
+        """Split this BinaPy into chunks of the given size.
+
+        The last chunk may be smaller than `size` if the length of this BinaPy
+        is not a multiple of `size`.
+
+        Args:
+            size: the size of each chunk, in bytes. Must be a positive integer.
+
+        Returns:
+            a list of BinaPy chunks
+
+        Raises:
+            ValueError: if `size` is not a positive integer
+
+        """
+        if size <= 0:
+            msg = "chunk size must be a positive integer"
+            raise ValueError(msg)
+        return [self[i : i + size] for i in range(0, len(self), size)]
+
+    def windows(self, size: int) -> list[BinaPy]:
+        """Return a sliding window of the given size over this BinaPy.
+
+        Args:
+            size: the size of the window, in bytes. Must be a positive integer.
+
+        Returns:
+            a list of BinaPy windows
+
+        Raises:
+            ValueError: if `size` is not a positive integer or exceeds the length of this BinaPy
+
+        """
+        if size <= 0:
+            msg = "window size must be a positive integer"
+            raise ValueError(msg)
+        if size > len(self):
+            msg = "window size must not exceed the length of the data"
+            raise ValueError(msg)
+        return [self[i : i + size] for i in range(len(self) - size + 1)]
+
+    def strip_prefix(self, prefix: bytes) -> BinaPy | None:
+        """Remove the given prefix from this BinaPy, if present.
+
+        Aligned with Rust's `[u8]::strip_prefix()`: returns `None` if the prefix is not found,
+        unlike `bytes.removeprefix()` which returns the original data unchanged.
+
+        Args:
+            prefix: the prefix to remove
+
+        Returns:
+            a BinaPy without the prefix, or None if the prefix is not present
+
+        """
+        if not self.startswith(prefix):
+            return None
+        return self[len(prefix) :]
+
+    def strip_suffix(self, suffix: bytes) -> BinaPy | None:
+        """Remove the given suffix from this BinaPy, if present.
+
+        Aligned with Rust's `[u8]::strip_suffix()`: returns `None` if the suffix is not found,
+        unlike `bytes.removesuffix()` which returns the original data unchanged.
+
+        Args:
+            suffix: the suffix to remove
+
+        Returns:
+            a BinaPy without the suffix, or None if the suffix is not present
+
+        """
+        if not self.endswith(suffix):
+            return None
+        return self[: len(self) - len(suffix)]
+
+    # ─── Transformations ──────────────────────────────────────────────────────
+
+    def reverse(self) -> BinaPy:
+        """Return a BinaPy with the bytes in reverse order.
+
+        Aligned with Rust's `[u8]::reverse()`.
+
+        Returns:
+            a reversed BinaPy
+
+        """
+        return self[::-1]
+
+    def repeat(self, n: int) -> BinaPy:
+        """Return a BinaPy with this data repeated `n` times.
+
+        Aligned with Rust's `[u8]::repeat()`.
+
+        Args:
+            n: the number of times to repeat the data
+
+        Returns:
+            a BinaPy with the data repeated `n` times
+
+        """
+        return self.__class__(self * n)
+
+    def xor(self, other: bytes) -> BinaPy:
+        """Return the byte-wise XOR of this BinaPy with another bytes value.
+
+        Both values must have the same length.
+
+        Args:
+            other: the bytes value to XOR with
+
+        Returns:
+            a BinaPy with the result of the XOR operation
+
+        Raises:
+            ValueError: if the two values have different lengths
+
+        """
+        if len(self) != len(other):
+            msg = f"cannot XOR values of different lengths: {len(self)} != {len(other)}"
+            raise ValueError(msg)
+        return self.__class__(bytes(a ^ b for a, b in zip(self, other)))
+
+    # ─── Extension system ─────────────────────────────────────────────────────
 
     extensions: ClassVar[dict[str, dict[str, Callable[..., Any]]]] = {}
     """Extension registry."""

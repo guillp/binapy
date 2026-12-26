@@ -36,6 +36,7 @@ the release process in [CONTRIBUTING.md](CONTRIBUTING.md#deploying).
 
 - Fluent interface, based on a `bytes` subclass
 - Provides a convenient interface over `hashlib`, `base64`, `zlib`, `urllib.parse`, `json`, `pickle` and more
+- Rust-inspired binary data methods: `chunks()`, `windows()`, `strip_prefix()`, `strip_suffix()`, `reverse()`, `repeat()`, `xor()`, `is_ascii()`, `utf8()`, `is_utf8()`
 - Easy to extend with new formats
 
 ## TODO
