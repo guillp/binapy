@@ -33,7 +33,7 @@ dev = [
     "coverage>=7.6.1",
     "livereload>=2.7.0",
     "mypy>=1.11.1",
-    "zensical>=0.1.6",
+    "zensical>=0.1.8",
     "mkdocs-autorefs>=1.4",
     "mkdocs-include-markdown-plugin>=7.0.0",
     "mkdocstrings[python]==1.0.8",
@@ -56,6 +56,8 @@ build-backend = "hatchling.build"
 [tool.uv]
 # Rolling 12-day cooldown: ignore packages released in the last 12 days
 exclude-newer = "12 days ago"
+# Zensical is in early alpha with rapid releases; allow newer versions
+exclude-newer-package = { zensical = "2026-12-25T00:00:00Z", zensical-ui = "2026-12-25T00:00:00Z" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["binapy"]
