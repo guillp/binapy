@@ -5,6 +5,8 @@
 [global]
 # All repos use MkDocs for documentation.
 flavor = "mkdocs"
+# Exclude auto-generated files and caches.
+exclude = ["HISTORY.md", ".pytest_cache/**"]
 # Enable opt-in rules that enforce correctness (not style preferences).
 extend-enable = [
   "MD060",  # Table formatting
@@ -86,3 +88,8 @@ text = { enabled = false }
 "docs/authors.md" = ["MD041"]
 "docs/history.md" = ["MD041"]
 "docs/contributing.md" = ["MD041"]
+# Issue template starts with a list, not a heading.
+".github/ISSUE_TEMPLATE.md" = ["MD041"]
+# AUTHORS.md contains email-style addresses in angle brackets (e.g. <semantic-release>)
+# which MD033 misidentifies as inline HTML.
+"AUTHORS.md" = ["MD033"]
