@@ -7,9 +7,14 @@
 [![PyPI status](https://img.shields.io/pypi/status/binapy.svg)](https://pypi.python.org/pypi/binapy/)
 [![PyPi license](https://badgen.net/pypi/license/binapy/)](https://pypi.com/project/binapy/)
 
-**BinaPy** is a module that makes Binary Data manipulation simpler and easier than what is offered in the Python standard library.
+**BinaPy** is a module that makes Binary Data manipulation simpler
+and easier than what is offered in the Python standard library.
 
-With BinaPy, encoding or decoding data in a number of formats (base64, base64url, hex, url-encoding, etc.), compressing or decompressing (gzip), hashing (SHA1, SHA256, MD5, etc., with or without salt), is all a single method call away! And you can extend it with new formats and features.
+With BinaPy, encoding or decoding data in a number of formats
+(base64, base64url, hex, url-encoding, etc.),
+compressing or decompressing (gzip), hashing
+(SHA1, SHA256, MD5, etc., with or without salt), is all a single method call away!
+And you can extend it with new formats and features.
 
 ```python
 from binapy import BinaPy
@@ -29,8 +34,8 @@ isinstance(bp, bytes)
 ## Releases
 
 Releases are automated from [Conventional Commits](https://www.conventionalcommits.org/) merged to `main` using
-[python-semantic-release](https://github.com/python-semantic-release/python-semantic-release). Maintainers can find
-the release process in [CONTRIBUTING.md](CONTRIBUTING.md#deploying).
+[python-semantic-release](https://github.com/python-semantic-release/python-semantic-release).
+Maintainers can find the release process in [CONTRIBUTING.md](CONTRIBUTING.md#deploying).
 
 ## Features
 
