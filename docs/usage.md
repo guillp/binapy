@@ -80,7 +80,8 @@ A few noteworthy remarks:
 
 - `.chunks(size)`: split into fixed-size chunks, returns `list[BinaPy]`
 - `.windows(size)`: sliding window view, returns `list[BinaPy]`
-- `.strip_prefix(prefix)` / `.strip_suffix(suffix)`: remove prefix/suffix if present, returns `BinaPy | None` (like Rust's `Option`)
+- `.strip_prefix(prefix)` / `.strip_suffix(suffix)`: remove prefix/suffix if present,
+    returns `BinaPy | None` (like Rust's `Option`)
 - `.reverse()`: return a reversed `BinaPy`
 - `.repeat(n)`: return the data repeated `n` times
 - `.xor(other)`: byte-wise XOR with another `bytes` of the same length
@@ -203,13 +204,13 @@ BinaPy will then try the decode method instead and see if it raises an Exception
 
 ### Constructors
 
-| Method | Description |
-|---|---|
-| `BinaPy(value, encoding="utf-8", errors="strict")` | Create from `bytes`, `bytearray`, `str`, `int`, or any `SupportsBytes`. Strings are encoded using `encoding`. |
-| `BinaPy.from_int(i, *, length=None, byteorder="big", signed=False)` | Create from an integer. Wraps `int.to_bytes()`. If `length` is omitted, uses the minimal length that fits. |
-| `BinaPy.from_binary_string(s, *, byteorder="big", signed=False)` | Create from a string of `0`s and `1`s. Spaces and tabs are ignored. |
-| `BinaPy.random(length)` | Create with `length` cryptographically random bytes. |
-| `BinaPy.random_bits(length)` | Create with `length` random bits. `length` must be a multiple of 8. Same as `random(length // 8)`. |
+| Method                                                              | Description                                                                                                   |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `BinaPy(value, encoding="utf-8", errors="strict")`                  | Create from `bytes`, `bytearray`, `str`, `int`, or any `SupportsBytes`. Strings are encoded using `encoding`. |
+| `BinaPy.from_int(i, *, length=None, byteorder="big", signed=False)` | Create from an integer. Wraps `int.to_bytes()`. If `length` is omitted, uses the minimal length that fits.    |
+| `BinaPy.from_binary_string(s, *, byteorder="big", signed=False)`    | Create from a string of `0`s and `1`s. Spaces and tabs are ignored.                                           |
+| `BinaPy.random(length)`                                             | Create with `length` cryptographically random bytes.                                                          |
+| `BinaPy.random_bits(length)`                                        | Create with `length` random bits. `length` must be a multiple of 8. Same as `random(length // 8)`.            |
 
 ```python
 BinaPy("hello")  # from str (utf-8 by default)
@@ -220,13 +221,13 @@ BinaPy.random(16)  # 16 random bytes
 
 ### Conversions
 
-| Method | Description |
-|---|---|
-| `bp.to_int(*, byteorder="big", signed=False)` | Convert to `int`. Wraps `int.from_bytes()`. |
+| Method                                                            | Description                                                                             |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `bp.to_int(*, byteorder="big", signed=False)`                     | Convert to `int`. Wraps `int.from_bytes()`.                                             |
 | `bp.to_binary_string(*, byteorder="big", signed=False, pad=True)` | Convert to a string of `0`s and `1`s. If `pad` is `True`, left-pads to a multiple of 8. |
-| `bp.ascii()` | Decode to `str` as ASCII. Raises `UnicodeDecodeError` if any byte is non-ASCII. |
-| `bp.utf8()` | Decode to `str` as UTF-8. Raises `UnicodeDecodeError` on invalid UTF-8. |
-| `bp.char_at(index)` | Return the single character at `index` as a `str`. |
+| `bp.ascii()`                                                      | Decode to `str` as ASCII. Raises `UnicodeDecodeError` if any byte is non-ASCII.         |
+| `bp.utf8()`                                                       | Decode to `str` as UTF-8. Raises `UnicodeDecodeError` on invalid UTF-8.                 |
+| `bp.char_at(index)`                                               | Return the single character at `index` as a `str`.                                      |
 
 ```python
 BinaPy(b"\xde\xad\xbe\xef").to_int()  # 3735928559
@@ -238,14 +239,14 @@ BinaPy(b"hello").char_at(0)  # "h"
 
 ### Validation
 
-| Method | Description |
-|---|---|
-| `bp.is_ascii()` | Return `True` if all bytes are ASCII (0-127). |
-| `bp.is_utf8()` | Return `True` if the data is valid UTF-8. |
+| Method                                   | Description                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bp.is_ascii()`                          | Return `True` if all bytes are ASCII (0-127).                                                                |
+| `bp.is_utf8()`                           | Return `True` if the data is valid UTF-8.                                                                    |
 | `bp.re_match(pattern, encoding="ascii")` | Decode and match against regex `pattern`. Returns the decoded `str` on match, raises `ValueError` otherwise. |
-| `bp.text(encoding="ascii")` | Decode and check the result is printable ASCII. Raises `ValueError` otherwise. |
-| `bp.urlsafe()` | Decode and check the result contains only URL-safe chars `[A-Za-z0-9_.\-~]`. Raises `ValueError` otherwise. |
-| `bp.alphanumeric()` | Decode and check the result contains only `[a-zA-Z0-9]`. Raises `ValueError` otherwise. |
+| `bp.text(encoding="ascii")`              | Decode and check the result is printable ASCII. Raises `ValueError` otherwise.                               |
+| `bp.urlsafe()`                           | Decode and check the result contains only URL-safe chars `[A-Za-z0-9_.\-~]`. Raises `ValueError` otherwise.  |
+| `bp.alphanumeric()`                      | Decode and check the result contains only `[a-zA-Z0-9]`. Raises `ValueError` otherwise.                      |
 
 ```python
 BinaPy(b"hello").is_ascii()  # True
@@ -258,16 +259,16 @@ BinaPy(b"has space").alphanumeric()  # raises ValueError
 
 ### Slicing & splitting
 
-| Method | Description |
-|---|---|
-| `bp[index]` | Integer index returns `int`. Slice returns `BinaPy`. |
-| `bp.split(sep=None, maxsplit=-1)` | Split on separator `sep`. If `sep` is `None`, split on whitespace. Returns `list[BinaPy]`. |
-| `bp.split_at(*pos)` | Split at byte offsets `pos`. Returns a `tuple` of `len(pos) + 1` `BinaPy` instances. |
-| `bp.cut_at(*pos)` | Alias for `split_at()`. |
-| `bp.chunks(size)` | Split into non-overlapping chunks of `size` bytes. Last chunk may be smaller. Returns `list[BinaPy]`. |
-| `bp.windows(size)` | Sliding window of `size` bytes. Returns `list[BinaPy]` of `len(bp) - size + 1` windows. |
-| `bp.strip_prefix(prefix)` | Remove `prefix` if present. Returns `BinaPy` or `None` if prefix not found. |
-| `bp.strip_suffix(suffix)` | Remove `suffix` if present. Returns `BinaPy` or `None` if suffix not found. |
+| Method                            | Description                                                                                           |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `bp[index]`                       | Integer index returns `int`. Slice returns `BinaPy`.                                                  |
+| `bp.split(sep=None, maxsplit=-1)` | Split on separator `sep`. If `sep` is `None`, split on whitespace. Returns `list[BinaPy]`.            |
+| `bp.split_at(*pos)`               | Split at byte offsets `pos`. Returns a `tuple` of `len(pos) + 1` `BinaPy` instances.                  |
+| `bp.cut_at(*pos)`                 | Alias for `split_at()`.                                                                               |
+| `bp.chunks(size)`                 | Split into non-overlapping chunks of `size` bytes. Last chunk may be smaller. Returns `list[BinaPy]`. |
+| `bp.windows(size)`                | Sliding window of `size` bytes. Returns `list[BinaPy]` of `len(bp) - size + 1` windows.               |
+| `bp.strip_prefix(prefix)`         | Remove `prefix` if present. Returns `BinaPy` or `None` if prefix not found.                           |
+| `bp.strip_suffix(suffix)`         | Remove `suffix` if present. Returns `BinaPy` or `None` if suffix not found.                           |
 
 ```python
 bp = BinaPy(b"abcdefgh")
@@ -283,13 +284,13 @@ bp.strip_prefix(b"xyz")  # None
 
 ### Transformations
 
-| Method | Description |
-|---|---|
-| `bp.reverse()` | Return a `BinaPy` with bytes in reverse order. |
-| `bp.repeat(n)` | Return a `BinaPy` with the data repeated `n` times. |
+| Method          | Description                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `bp.reverse()`  | Return a `BinaPy` with bytes in reverse order.                                             |
+| `bp.repeat(n)`  | Return a `BinaPy` with the data repeated `n` times.                                        |
 | `bp.xor(other)` | Byte-wise XOR with `other`. Both must have the same length. Raises `ValueError` otherwise. |
-| `bp + other` | Concatenate with `other` (bytes). Returns `BinaPy`. |
-| `other + bp` | Right concatenation. Returns `BinaPy`. |
+| `bp + other`    | Concatenate with `other` (bytes). Returns `BinaPy`.                                        |
+| `other + bp`    | Right concatenation. Returns `BinaPy`.                                                     |
 
 ```python
 BinaPy(b"abc").reverse()  # BinaPy(b"cba")
@@ -300,16 +301,16 @@ BinaPy(b"foo") + b"bar"  # BinaPy(b"foobar")
 
 ### Extension system
 
-| Method | Description |
-|---|---|
-| `bp.encode_to(name, *args, **kwargs)` | Encode/transform using extension `name`. Returns `BinaPy`. |
-| `bp.to(name, *args, **kwargs)` | Alias for `encode_to()`. |
-| `bp.decode_from(name, *args, **kwargs)` | Decode from extension `name`. Returns `BinaPy`. |
-| `bp.check(name, *, decode=False, raise_on_error=False)` | Check if data conforms to extension `name`. Returns `bool`. |
-| `bp.check_all(*, decode=False)` | Check against all registered extensions. Returns `list[str]` of matching names. |
-| `bp.parse_from(name, *args, **kwargs)` | Parse data using extension `name`. Returns the parsed object (e.g. `dict` for JSON). |
-| `BinaPy.serialize_to(name, *args, **kwargs)` | Serialize an object using extension `name`. Returns `BinaPy`. |
-| `BinaPy.register_extension(name, feature, func)` | Register a new extension feature. Used internally by the `binapy_*` decorators. |
+| Method                                                  | Description                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `bp.encode_to(name, *args, **kwargs)`                   | Encode/transform using extension `name`. Returns `BinaPy`.                           |
+| `bp.to(name, *args, **kwargs)`                          | Alias for `encode_to()`.                                                             |
+| `bp.decode_from(name, *args, **kwargs)`                 | Decode from extension `name`. Returns `BinaPy`.                                      |
+| `bp.check(name, *, decode=False, raise_on_error=False)` | Check if data conforms to extension `name`. Returns `bool`.                          |
+| `bp.check_all(*, decode=False)`                         | Check against all registered extensions. Returns `list[str]` of matching names.      |
+| `bp.parse_from(name, *args, **kwargs)`                  | Parse data using extension `name`. Returns the parsed object (e.g. `dict` for JSON). |
+| `BinaPy.serialize_to(name, *args, **kwargs)`            | Serialize an object using extension `name`. Returns `BinaPy`.                        |
+| `BinaPy.register_extension(name, feature, func)`        | Register a new extension feature. Used internally by the `binapy_*` decorators.      |
 
 ```python
 BinaPy(b"hello").to("b64")  # BinaPy(b"aGVsbG8=")
