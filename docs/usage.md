@@ -212,10 +212,10 @@ BinaPy will then try the decode method instead and see if it raises an Exception
 | `BinaPy.random_bits(length)` | Create with `length` random bits. `length` must be a multiple of 8. Same as `random(length // 8)`. |
 
 ```python
-BinaPy("hello")                          # from str (utf-8 by default)
-BinaPy.from_int(0xdeadbeef)              # b'\xde\xad\xbe\xef'
-BinaPy.from_binary_string("01100001")   # b"a"
-BinaPy.random(16)                        # 16 random bytes
+BinaPy("hello")  # from str (utf-8 by default)
+BinaPy.from_int(0xDEADBEEF)  # b'\xde\xad\xbe\xef'
+BinaPy.from_binary_string("01100001")  # b"a"
+BinaPy.random(16)  # 16 random bytes
 ```
 
 ### Conversions
@@ -229,11 +229,11 @@ BinaPy.random(16)                        # 16 random bytes
 | `bp.char_at(index)` | Return the single character at `index` as a `str`. |
 
 ```python
-BinaPy(b"\xde\xad\xbe\xef").to_int()       # 3735928559
-BinaPy(b"a").to_binary_string()             # "01100001"
-BinaPy(b"hello").ascii()                    # "hello"
-BinaPy("héllo".encode()).utf8()             # "héllo"
-BinaPy(b"hello").char_at(0)                 # "h"
+BinaPy(b"\xde\xad\xbe\xef").to_int()  # 3735928559
+BinaPy(b"a").to_binary_string()  # "01100001"
+BinaPy(b"hello").ascii()  # "hello"
+BinaPy("héllo".encode()).utf8()  # "héllo"
+BinaPy(b"hello").char_at(0)  # "h"
 ```
 
 ### Validation
@@ -248,12 +248,12 @@ BinaPy(b"hello").char_at(0)                 # "h"
 | `bp.alphanumeric()` | Decode and check the result contains only `[a-zA-Z0-9]`. Raises `ValueError` otherwise. |
 
 ```python
-BinaPy(b"hello").is_ascii()        # True
-BinaPy(b"\x80").is_ascii()         # False
-BinaPy(b"hello").is_utf8()         # True
-BinaPy(b"\xff").is_utf8()          # False
-BinaPy(b"abc123").alphanumeric()   # "abc123"
-BinaPy(b"has space").alphanumeric() # raises ValueError
+BinaPy(b"hello").is_ascii()  # True
+BinaPy(b"\x80").is_ascii()  # False
+BinaPy(b"hello").is_utf8()  # True
+BinaPy(b"\xff").is_utf8()  # False
+BinaPy(b"abc123").alphanumeric()  # "abc123"
+BinaPy(b"has space").alphanumeric()  # raises ValueError
 ```
 
 ### Slicing & splitting
@@ -271,12 +271,12 @@ BinaPy(b"has space").alphanumeric() # raises ValueError
 
 ```python
 bp = BinaPy(b"abcdefgh")
-bp[0]              # 97 (int)
-bp[1:4]            # BinaPy(b"bcd")
-bp.split_at(3)     # (BinaPy(b"abc"), BinaPy(b"defgh"))
+bp[0]  # 97 (int)
+bp[1:4]  # BinaPy(b"bcd")
+bp.split_at(3)  # (BinaPy(b"abc"), BinaPy(b"defgh"))
 bp.split_at(2, 5)  # (BinaPy(b"ab"), BinaPy(b"cde"), BinaPy(b"fgh"))
-bp.chunks(3)       # [BinaPy(b"abc"), BinaPy(b"def"), BinaPy(b"gh")]
-bp.windows(3)      # [BinaPy(b"abc"), BinaPy(b"bcd"), ..., BinaPy(b"fgh")]
+bp.chunks(3)  # [BinaPy(b"abc"), BinaPy(b"def"), BinaPy(b"gh")]
+bp.windows(3)  # [BinaPy(b"abc"), BinaPy(b"bcd"), ..., BinaPy(b"fgh")]
 bp.strip_prefix(b"abc")  # BinaPy(b"defgh")
 bp.strip_prefix(b"xyz")  # None
 ```
@@ -292,10 +292,10 @@ bp.strip_prefix(b"xyz")  # None
 | `other + bp` | Right concatenation. Returns `BinaPy`. |
 
 ```python
-BinaPy(b"abc").reverse()           # BinaPy(b"cba")
-BinaPy(b"ab").repeat(3)            # BinaPy(b"ababab")
+BinaPy(b"abc").reverse()  # BinaPy(b"cba")
+BinaPy(b"ab").repeat(3)  # BinaPy(b"ababab")
 BinaPy(b"\x0f\xf0").xor(b"\xf0\x0f")  # BinaPy(b"\xff\xff")
-BinaPy(b"foo") + b"bar"            # BinaPy(b"foobar")
+BinaPy(b"foo") + b"bar"  # BinaPy(b"foobar")
 ```
 
 ### Extension system
@@ -312,9 +312,9 @@ BinaPy(b"foo") + b"bar"            # BinaPy(b"foobar")
 | `BinaPy.register_extension(name, feature, func)` | Register a new extension feature. Used internally by the `binapy_*` decorators. |
 
 ```python
-BinaPy(b"hello").to("b64")                    # BinaPy(b"aGVsbG8=")
-BinaPy(b"aGVsbG8=").decode_from("b64")        # BinaPy(b"hello")
-BinaPy(b"aGVsbG8=").check("b64")              # True
-BinaPy.serialize_to("json", {"a": 1})         # BinaPy(b'{"a": 1}')
-BinaPy(b'{"a": 1}').parse_from("json")        # {"a": 1}
+BinaPy(b"hello").to("b64")  # BinaPy(b"aGVsbG8=")
+BinaPy(b"aGVsbG8=").decode_from("b64")  # BinaPy(b"hello")
+BinaPy(b"aGVsbG8=").check("b64")  # True
+BinaPy.serialize_to("json", {"a": 1})  # BinaPy(b'{"a": 1}')
+BinaPy(b'{"a": 1}').parse_from("json")  # {"a": 1}
 ```
