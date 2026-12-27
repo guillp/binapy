@@ -7,3 +7,4 @@
 ## Contributors
 
 - Vibe Agent <vibe@mistral.ai>
+- semantic-release <semantic-release>
