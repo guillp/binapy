@@ -10,23 +10,23 @@ from binapy import BinaPy
 
 `BinaPy` is a subclass of Python's built-in `bytes`, so you can use it anywhere a `bytes` is required.
 You may also `.decode()` it to convert it to a `str`,
-or use any of the default methods from [`bytes`](https://docs.python.org/3/library/stdtypes.html#bytes) It also provides
-a few additional convenience methods, such as `cut_at(*pos)`, `.ascii()`, etc.
+or use any of the default methods from [`bytes`](https://docs.python.org/3/library/stdtypes.html#bytes).
+It also provides a few additional convenience methods, such as `cut_at(*pos)`, `.ascii()`, etc.
 
 ## Initialize
 
 To initialize a `BinaPy`:
 
-- from a `bytes`: `bp = BinaPy(b'my raw bytes \x01\xcf'`)
+- from a `bytes`: `bp = BinaPy(b'my raw bytes \x01\xcf')`
 - from a `str`: `bp = BinaPy("my string", encoding='cp1252')`.
     If `encoding` is omitted, it will default to `'utf-8'`.
-    That is a different to the `bytes` constructor where encoding is mandatory when you give it a `str` as value.
+    That is different from the `bytes` constructor where encoding is mandatory when you give it a `str` as value.
 - from a `bytearray`: `bp = BinaPy(bytearray(b'my bytearray data'))`
-- from an `int` array: bp = `BinaPy([109, 121, 32, 105, 110, 116, 32, 97, 114, 114, 97, 121])`
+- from an `int` array: `bp = BinaPy([109, 121, 32, 105, 110, 116, 32, 97, 114, 114, 97, 121])`
 - from an `int`: `bp = BinaPy.from_int(82412341)`.
     You may additionally pass `size`, `order`, and `signed` parameters, with the same semantics as
-    [`int.to_bytes((length, byteorder, signed=False)`](https://docs.python.org/3/library/stdtypes.html#int.to_bytes).
-    You can do the opposite and convert an BinaPy to an int with `bp.to_int()`.
+    [`int.to_bytes(length, byteorder, signed=False)`](https://docs.python.org/3/library/stdtypes.html#int.to_bytes).
+    You can do the opposite and convert a BinaPy to an int with `bp.to_int()`.
 - with random data, of arbitrary size: `bp = BinaPy.random(32)`.
     The parameter is the size of the generated data, in bytes.
 - from a string containing the binary representation of your data: `bp = BinaPy.from_binary_string('101010')`.
@@ -46,7 +46,7 @@ print(bp)
 # b'QTs64tuMZ-TnyYPhjopIryaFPeF26SKKN4y-su2sBYg'
 ```
 
-To illustrate the `.decode_from()` method, lets Base64-url decode this value and convert it to hex:
+To illustrate the `.decode_from()` method, let's Base64-url decode this value and convert it to hex:
 
 ```python
 print(bp.decode_from("b64u").to("hex"))
@@ -60,7 +60,7 @@ A few noteworthy remarks:
     That's one of the 2 reasons the `.to()` alias exists.
     The other reason is that it's shorter :)
 - there is no `from()` alias to `decode_from()`.
-    That's because `from` is a reversed word in Python, so it cannot be used as a method name.
+    That's because `from` is a reserved word in Python, so it cannot be used as a method name.
     `from_()` could be used but it makes the code much uglier than `decode_from()`.
 
 ## Converting from binary to text or numeric data types
@@ -102,7 +102,6 @@ it could also be the result of a base64 or a base64url encoding.
 bp = BinaPy("abcdef1234567890")
 bp.check_all()
 # ['b64', 'b64u', 'hex']
-# ['b64', 'b64u', 'hex']
 ```
 
 ## Loading and dumping
@@ -121,7 +120,7 @@ BinaPy(b"ewoiZm9vIjogImJhciIKfQ").decode_from("b64u").parse_from("json")
 # {'foo': 'bar'}
 ```
 
-## extend
+## Extending
 
 You can implement additional methods for BinaPy.
 Methods can implement one or several of the following features:
@@ -136,7 +135,7 @@ Methods can implement one or several of the following features:
 - a *parser*: this will parse the current BinaPy data into another format.
     E.g., a JSON parser
 - a *serializer*: this will serialize data from another format into a BinaPy.
-    E.g, a JSON dumper
+    E.g., a JSON dumper
 
 Note that the terms *encode* and *decode* are quite loose, because they are applied to compression,
 hashing and other transformations that produce or consume binary data.
@@ -158,7 +157,7 @@ This `binapy_encoder()` decorator will:
 
 - register this method in BinaPy extension registry,
     so that it can be called with `BinaPy(my_data).encode_to('myformat')`.
-- if that methods returns a `bytes` or a `bytesarray`, make sure that it returns a `BinaPy` instead,
+- if that method returns a `bytes` or a `bytearray`, make sure that it returns a `BinaPy` instead,
     to make sure it is fluent.
 
 Some formats such as *base64* can have all 3 methods implemented.
