@@ -10,13 +10,11 @@ $ pip install binapy
 
 This is the preferred method to install BinaPy, as it will always install the most recent stable release.
 
-If you don't have [pip] installed, this [Python installation guide]
-can guide you through the process.
+If you don't have [pip] installed, this [Python installation guide] can guide you through the process.
 
 ## From source
 
-The source for BinaPy can be downloaded from
-the [Github repo].
+The source for BinaPy can be downloaded from the [Github repo].
 
 You can either clone the public repository:
 
