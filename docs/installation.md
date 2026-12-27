@@ -14,18 +14,18 @@ If you don't have [pip] installed, this [Python installation guide] can guide yo
 
 ## From source
 
-The source for BinaPy can be downloaded from the [Github repo].
+The source for BinaPy can be downloaded from the [GitHub repo].
 
 You can either clone the public repository:
 
 ```console
-$ git clone git://github.com/guillp/binapy
+$ git clone https://github.com/guillp/binapy.git
 ```
 
 Or download the [tarball]:
 
 ```console
-$ curl -OJL https://github.com/guillp/binapy/tarball/master
+$ curl -OJL https://github.com/guillp/binapy/tarball/main
 ```
 
 Once you have a copy of the source, you can install it with:
@@ -34,7 +34,7 @@ Once you have a copy of the source, you can install it with:
 $ pip install .
 ```
 
-[github repo]: https://github.com/%7B%7B%20cookiecutter.github_username%20%7D%7D/%7B%7B%20cookiecutter.project_slug%20%7D%7D
+[github repo]: https://github.com/guillp/binapy
 [pip]: https://pip.pypa.io
 [python installation guide]: http://docs.python-guide.org/en/latest/starting/installation/
-[tarball]: https://github.com/%7B%7B%20cookiecutter.github_username%20%7D%7D/%7B%7B%20cookiecutter.project_slug%20%7D%7D/tarball/master
+[tarball]: https://github.com/guillp/binapy/tarball/main
