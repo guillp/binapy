@@ -27,10 +27,16 @@ hooks = [
 ]
 
 [[repos]]
-repo = "https://github.com/asottile/blacken-docs"
-rev = "1.21.0"
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "v0.4.4"
 hooks = [
-  { id = "blacken-docs" }
+  {
+    id = "rumdl-fmt",
+    # Only format fenced code blocks (Python via ruff), leave outer Markdown alone.
+    # Replaces blacken-docs, using ruff format instead of black.
+    args = ["--only-code-block-tools"],
+    additional_dependencies = ["ruff==0.17.8"]
+  }
 ]
 
 [[repos]]
